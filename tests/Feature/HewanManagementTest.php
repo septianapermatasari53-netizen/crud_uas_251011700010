@@ -46,6 +46,10 @@ class HewanManagementTest extends TestCase
         $this->actingAs(User::where('email', 'admin@example.com')->firstOrFail());
 
         $photoPaths = [
+            'images/pets/milo-persia.jpg',
+            'images/pets/oki-lovebird.jpg',
+            'images/pets/bobby-beagle.png',
+            'images/pets/wana-arwana.jpg',
             'images/pets/luna-turkish-angora.jpg',
             'images/pets/kiko-holland-lop.jpg',
             'images/pets/coco-syrian-hamster.jpg',
@@ -58,8 +62,15 @@ class HewanManagementTest extends TestCase
 
         $response->assertOk();
         foreach ($photoPaths as $photoPath) {
-            $this->assertFileExists(public_path($photoPath));
-            $response->assertSee(asset($photoPath), false);
+            if (str_starts_with($photoPath, 'http://') || str_starts_with($photoPath, 'https://')) {
+                $response->assertSee(htmlspecialchars($photoPath, ENT_QUOTES, 'UTF-8'), false);
+            } elseif (str_starts_with($photoPath, 'images/pets/')) {
+                $this->assertFileExists(public_path($photoPath));
+                $response->assertSee(asset($photoPath), false);
+            } else {
+                $this->assertFileExists(storage_path('app/public/'.$photoPath));
+                $response->assertSee(asset('storage/'.$photoPath), false);
+            }
         }
     }
 
